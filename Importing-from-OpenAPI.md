@@ -73,9 +73,12 @@ Each component under `components/schemas` becomes a declaration, in document ord
 become `min`, `max`, `minItems`, `maxItems`, and `match`. A bound equal to the type's own limit,
 which the openapi target writes on every `int32` and `int64`, is no refinement. A base64 length
 becomes the byte count it encodes, three bytes for every four characters, and one that is not a
-multiple of four is approximated (SCH2403). `exclusiveMinimum` and `exclusiveMaximum` become the
-inclusive bound (SCH2403). `default` becomes a default, `description` a doc comment, and
-`deprecated: true` `@deprecated`.
+multiple of four is approximated (SCH2403). On a `number`, `exclusiveMinimum` and
+`exclusiveMaximum` become the inclusive bound (SCH2403). On an `integer` they are exact, since only
+whole numbers lie past them: `exclusiveMinimum: 0` is `min 1`. An integer bound that is not whole
+rounds inward, `minimum: 1.5` to `min 2` (SCH2403), and one outside `int64`, such as the
+`18446744073709551615` a `uint64` is often written with, is dropped (SCH2405). `default` becomes a
+default, `description` a doc comment, and `deprecated: true` `@deprecated`.
 
 | OpenAPI schema | Imported as | Notes |
 |---|---|---|
@@ -91,13 +94,16 @@ inclusive bound (SCH2403). `default` becomes a default, `description` a doc comm
 | `type: array` | `T[]` | |
 | `uniqueItems` | nothing; a Schemata list has no such option | SCH2405 |
 | `enum` of strings, or a `oneOf` of `const`s with descriptions | an enum, its values' docs from the descriptions | |
-| `oneOf` or `anyOf` of `$ref`s, with or without a `discriminator` | a union | SCH2403 for a mapping the union cannot write back |
+| an empty string among an `enum`'s values | nothing; an enum value cannot be empty | SCH2405 |
+| `oneOf` or `anyOf` of `$ref`s, with or without a `discriminator` | a union, which the openapi target writes in its own externally tagged form | SCH2403: the document's untagged or in-band form is not kept, or a mapping the union cannot write back |
 | an object whose `oneOf` holds one-property objects, the openapi target's union | a union | see below |
 | `allOf` | a model with its parts' fields, flattened in order | SCH2403 when two parts disagree on a property |
+| `allOf` of a `$ref` to an enum or union and parts that only annotate it: `description`, `title`, `nullable`, `default`, `deprecated`, `readOnly`, `writeOnly`, `example`, `examples` | that enum or union, nullable, defaulted, or deprecated as the parts say | SCH2405 for the parts' keywords Schemata has no place for |
 | an inline object, enum, or `oneOf` on a property | a declaration nested in the model, named `<Model><Field>`, which compiles as an inline shape would | |
 | `readOnly`, `writeOnly`, `example`, `examples`, `xml`, `externalDocs` | nothing | SCH2405 |
 | `not`, `if`, `then`, `else`, `patternProperties`, `multipleOf`, or a model's `oneOf` or `anyOf` beside its `properties` | nothing | SCH2405 |
-| a `default` the field's type cannot hold | nothing | SCH2405 |
+| a `discriminator` on anything but a union | nothing | SCH2405 |
+| a `default` the field's type cannot hold, such as an integer outside it | nothing | SCH2405 |
 | a union member that is null | the member without its null | SCH2403 |
 
 A `float32` is written by the openapi target as a plain `number`, the same as a `float64`, so a
@@ -137,13 +143,15 @@ order.
 |---|---|---|
 | a tag | a service named after it in UpperCamel, with `@openapi(name)` when the tag is spelled otherwise | |
 | an untagged operation | an operation of a service named after the schema's last segment, in UpperCamel | |
-| `operationId` | the operation's name, lower-snaked, a `<Tag>_` prefix taken off (`Orders_get_order` is `get_order`), with `@openapi(name)` unless the target would write it back as `<Tag>_<name>` | |
+| `operationId` | the operation's name, lower-snaked, with `@openapi(name)` unless the target would write it back as `<Tag>_<name>`; a `<Tag>_` prefix is taken off only when the rest is already lower_snake (`Orders_get_order` is `get_order`, but `Orders_getOrder` is `orders_get_order`) | |
 | no `operationId` | a name made from the verb and the path | |
 | a tag or `operationId` that is not `[A-Za-z0-9_.-]+` | a name made from it, with no `@openapi(name)`, since the target would refuse the value | SCH2402 |
 | the verb and path | the binding, each `{parameter}` written as its field's name | |
 | a path, query, or header parameter | a field of the request model; a header's carries `@openapi(header: "…")` | |
-| a JSON body and no parameters | the request: the body's component, or `<OpId>Request` when it is inline | |
+| a JSON body and no parameters | the request: the body's component, through any component that is only a `$ref` to another, or `<OpId>Request` when it is inline or a `$ref` to a file or into a component | |
 | parameters and a JSON body | `<OpId>Request`: the parameter fields, path then query then header, then the body's fields | SCH2403 when they are copied from a `$ref` body |
+| a path or query parameter whose field name a body field has, or a body property's name | a field with a numeric suffix that keeps its name with `@openapi(name)`, since the body's property names are the wire contract | SCH2402 |
+| a query parameter sent in the body whose name a body property has | nothing | SCH2405 |
 | an `application/x-ndjson` body holding a `$ref`, with no parameters | a streamed request, `stream T`, as the target writes one | |
 | a request body that is an array or a scalar | `<OpId>Request` with one field `items` | SCH2403 |
 | a query parameter on a verb that sends a body | a field of the body | SCH2403 |
@@ -157,10 +165,10 @@ order.
 | no success response | a `204` | SCH2403 |
 | a `1xx` or `3xx` response | nothing | SCH2405 |
 | content on a `204` | nothing | SCH2405 |
-| a JSON response body | the response: the body's component, or `<OpId>Response` when it is inline | |
+| a JSON response body | the response: the body's component, through any component that is only a `$ref` to another, or `<OpId>Response` when it is inline or a `$ref` to a file or into a component | |
 | a response body that is an array or a scalar | `<OpId>Response` with one field `items` | SCH2403 |
 | a `text/event-stream` body | a streamed response, `stream T` | |
-| response headers | `@openapi(header)` fields after the body's fields | SCH2403 when the body's fields are copied from a `$ref` |
+| response headers | a model of the body's fields and then `@openapi(header)` fields, named by the response's `description` when that is an UpperCamel name and not an HTTP reason phrase such as `Created` or `Unauthorized`, compared without spaces, since the target describes such a response by its model's name; otherwise `<OpId>Response`, or `<OpId>Error<code>` | SCH2403 when the body's fields are copied from a `$ref` |
 | a `4xx`, `5xx`, or `default` response | an `errors` entry, its body a component, or `<OpId>Error<code>` when inline (`<OpId>ErrorDefault` for `default`) | |
 | a code every operation of a service of two or more operations answers with the same body | an entry of the service's `errors` clause instead | |
 | `info.version` | `@openapi(version)` on the schema line, unless it is `1.0.0`, the target's default | |
@@ -168,9 +176,12 @@ order.
 | any later entry of `servers` | nothing | SCH2405 |
 | `info.description` | the schema's doc comment | |
 | `info.title` that is not the schema name | nothing | SCH2405 |
+| `webhooks` | nothing; Schemata has no webhooks | SCH2405 |
+| `externalDocs` of the document, a tag, or an operation | nothing | SCH2405 |
 
 Shared `components/parameters` and `components/responses` are read where an operation refers to
-them, as if written there.
+them, as if written there, and so is a path item that is a `$ref`, to another file or to a place in
+one: its operations are the path's.
 
 ### Security
 
@@ -191,7 +202,7 @@ them, as if written there.
 | the document's `security: []` | `@openapi(auth: none)` on the schema line | |
 | an empty requirement beside others, or one that names a scheme the import dropped | nothing | SCH2405 |
 | scopes on several alternatives | those of the first scheme that carries scopes | SCH2403 when another's differ |
-| scopes of a scheme that no requirement names | nothing | SCH2405 |
+| an `oauth2` scheme's scopes, when they are not exactly those its requirements name or carry descriptions | nothing; the target writes the scopes the requirements name, sorted and undescribed | SCH2405 |
 | several alternatives, `[{A: []}, {B: []}]` | `auth: (a, b)` | |
 | a requirement that combines schemes, `{A: [], B: []}` | its first scheme | SCH2405 |
 
@@ -299,21 +310,25 @@ clause holds only what two or more of its operations answer alike.
 | an object with properties | a model | |
 | `additionalProperties` | open or closed, or `map<string, T>` | SCH2403 beside `properties`, or free-form |
 | a scalar | per the type table | SCH2403 for an unknown format |
-| `exclusiveMinimum`, `exclusiveMaximum` | the inclusive bound | SCH2403 |
+| `exclusiveMinimum`, `exclusiveMaximum` | the inclusive bound, exact on an integer | SCH2403 on a number |
+| an integer bound that is not whole, or outside `int64` | the bound rounded inward, or nothing | SCH2403, or SCH2405 |
 | a base64 length not a multiple of four | the nearest byte count | SCH2403 |
 | `nullable`, `type: [T, "null"]`, `anyOf` with `null` | `T?` | |
 | an array | `T[]` | |
 | `uniqueItems` | nothing | SCH2405 |
-| an enum | an enum | |
-| `oneOf`, `anyOf` of references | a union | SCH2403 for a discriminator mapping |
+| an enum | an enum | SCH2405 for an empty value |
+| `oneOf`, `anyOf` of references | a union | SCH2403 unless in the target's tagged form, or for a discriminator mapping |
 | `allOf` | a flattened model | SCH2403 when parts conflict |
+| `allOf` that annotates a reference to an enum or union | that enum or union | |
+| a `discriminator` on a model | nothing | SCH2405 |
 | an inline object, enum, or `oneOf` on a property | a nested declaration, `<Model><Field>` | |
 | `readOnly`, `writeOnly`, `example`, `examples`, `xml`, `externalDocs` | nothing | SCH2405 |
 | `not`, `if`, `then`, `else`, `patternProperties`, `multipleOf` | nothing | SCH2405 |
 | `default`, `description`, `deprecated` | a default, a doc comment, `@deprecated` | |
 | a tag | a service | SCH2402 when its name is not an id the target writes |
 | an operation | an operation with its ordinal and binding | SCH2402 when its `operationId` is not an id the target writes |
-| path, query, and header parameters | fields of the request model | |
+| path, query, and header parameters | fields of the request model | SCH2402 for one named like a body property |
+| a query parameter sent in the body, named like a body property | nothing | SCH2405 |
 | a cookie parameter, or one with an object schema | nothing | SCH2405 |
 | a JSON request body | the request, or `<OpId>Request` | SCH2403 when copied from a `$ref` beside parameters |
 | an `application/x-ndjson` request body | a streamed request | |
@@ -322,6 +337,7 @@ clause holds only what two or more of its operations answer alike.
 | any other `2xx` response | a `200` | SCH2403 |
 | a `1xx` or `3xx` response | nothing | SCH2405 |
 | a response body that is not a model or union | `<OpId>Response` with `items` | SCH2403 |
+| a response with headers | a model named by its `description`, unless that is a reason phrase, else `<OpId>Response` | |
 | a `text/event-stream` response | a streamed response | |
 | a response header | an `@openapi(header)` field | SCH2403 when copied from a `$ref` body |
 | a `4xx`, `5xx`, or `default` response | an `errors` entry, on the service when every one of its two or more operations shares it | |
@@ -334,8 +350,11 @@ clause holds only what two or more of its operations answer alike.
 | a query parameter on a verb that sends a body | a body field | SCH2403 |
 | a body on `get`, a header that is ignored or not a scalar, an operation with a bad verb or path | nothing | SCH2405 |
 | a scope set that differs between requirements | the first scheme's | SCH2403 |
-| scopes of a scheme that no requirement names | nothing | SCH2405 |
+| scopes of an `oauth2` scheme other than those its requirements name, or described | nothing | SCH2405 |
 | a security scheme | an `@openapi` key on the schema line | SCH2405 for an implicit or password flow, or a second scheme of a kind |
 | a security requirement | `auth` and `scopes` on the schema line, service, or operation | SCH2405 for one that combines schemes |
 | `info.version`, the first server, `info.description` | `@openapi(version)`, `@openapi(server)`, the schema's doc | SCH2405 for a later server |
 | `info.title` | nothing | SCH2405 when it is not the schema name |
+| a path item `$ref` | the path's operations, read where it points | SCH2405 when it names no path item |
+| `webhooks`, and the `externalDocs` of the document or a tag | nothing | SCH2405 |
+| text the source cannot carry, such as a control character in a description | nothing; the import writes no file | SCH2401 |
