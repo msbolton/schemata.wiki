@@ -111,7 +111,7 @@ Codes:
 |---|---|---|---|
 | `version` | schema | string |  |
 | `server` | schema | string |  |
-| `name` | service, operation | string |  |
+| `name` | field, service, operation | string |  |
 | `header` | field | string |  |
 | `bearer` | schema | string |  |
 | `basic` | schema | flag |  |
@@ -127,8 +127,8 @@ Codes:
 | Code | Severity | Category | Description |
 |---|---|---|---|
 | SCH2601 | error | semantic | a request field cannot be a query parameter |
-| SCH2602 | error | semantic | two services, operations, or schemas lower to one OpenAPI name |
-| SCH2603 | error | semantic | an @openapi value is not a valid id, URL, or key |
+| SCH2602 | error | semantic | two services, operations, schemas, or parameters lower to one OpenAPI name |
+| SCH2603 | error | semantic | an @openapi value is not a valid id, URL, key, or parameter name |
 | SCH2604 | warning | lossy | something OpenAPI cannot express was dropped by the lowering |
-| SCH2605 | error | semantic | a header field is not a scalar or an enum, or its header name is not one OpenAPI can write |
+| SCH2605 | error | semantic | a header field is not a scalar or an enum, its header name is not one OpenAPI can write, or it also sets @openapi(name) |
 | SCH2606 | error | semantic | an @openapi security scheme or requirement is not valid |

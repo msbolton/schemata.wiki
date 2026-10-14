@@ -151,6 +151,7 @@ A binding rides in a note beside the rpc, never in that path. The two rulebooks'
 | Binding added, removed, or changed | compatible | breaking when the URL moves; binding an operation to its derived URL, or unbinding one that was bound to it, is compatible |
 | `@proto(name)` changed on a service or an operation | breaking when the service or rpc name it emits changes | compatible |
 | `@openapi(name)` changed on a service or an operation | compatible | breaking when the tag or `operationId` it emits changes; a service's tag prefixes every `operationId` that does not set its own |
+| `@openapi(name)` changed on a field | compatible | breaking when an operation of OLD takes the field as a path or query parameter and the parameter name it emits changes; compatible on any other field, on a header field, which `@openapi(header)` names, and when a valid name pins the one the parameter had |
 | `@openapi(version)` or `@openapi(server)` changed | compatible | compatible |
 | An operation's success status changed, as when `201` is added to a binding that answered `200` | compatible | breaking |
 | An error code added to an operation, by its own clause or its service's | compatible | note: a client generated from OLD may not handle it |

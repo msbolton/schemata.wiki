@@ -154,9 +154,10 @@ such paths as one. Two bindings of one verb and path, parameter names aside, are
 `description`. `@deprecated` on an operation, or on its service, marks the operation
 `deprecated: true`; on a service, the tag's description also says `Deprecated.`
 
-A parameter is named by its field, carries the field's doc comment and `@deprecated`, and takes
-the field's schema: its type, refinements, and default. `@jsonschema(name)` renames a property,
-never a parameter (SCH2604). A path parameter is always `required`, and its field is never
+A parameter is named by its field, or by the field's `@openapi(name)` (below), carries the
+field's doc comment and `@deprecated`, and takes the field's schema: its type, refinements, and
+default. `@jsonschema(name)` renames a property, never a parameter (SCH2604, unless the field
+also sets a valid `@openapi(name)`). A path parameter is always `required`, and its field is never
 nullable (SCH1048); a query parameter is `required` unless its field is nullable or has a
 default, and is written `style: form` with `explode: true`, so a list repeats the parameter. A
 nullable field is an optional parameter with the plain schema, a `$ref` or `type: T` with no
@@ -253,6 +254,33 @@ service Orders {
 The document's version is `2.1.0` and its server `https://api.example.com/v2`; the tag is
 `orders`, `get`'s `operationId` is `getOrder`, and `ping` is `post /orders/ping` with
 `operationId` `orders_ping`.
+
+`@openapi(name: "…")` on a field names the path or query parameter it becomes, and a path
+parameter's `{…}` segment with it, so a parameter keeps a wire name that is not lower_snake; the
+binding still names the field:
+
+```schemata
+schema shop.orders
+
+model OrderLine { #1 order_id uuid { id } @openapi(name: "orderId")  #2 line_no int32 }
+
+model ListOrders { #1 cursor string { id }  #2 page_size int32? @openapi(name: "pageSize") }
+
+model Order { #1 id uuid { id } }
+
+service Orders {
+  #1 line(OrderLine): Order  get "/orders/{order_id}/lines/{line_no}"
+  #2 list(ListOrders): Order  get "/orders"
+}
+```
+
+`line` is `get /orders/{orderId}/lines/{line_no}` with the path parameters `orderId` and
+`line_no`, and `list` takes the query parameters `cursor` and `pageSize`. A parameter name is not
+empty and holds no whitespace, no control character, and none of `{ } / ? # & = %` (SCH2603). Two
+parameters of one operation in one place with one name are an error (SCH2602), and so is
+`@openapi(name)` beside `@openapi(header)`, since a header is named by its `@openapi(header)`
+alone (SCH2605). On a field that is not a path or query parameter, `@openapi(name)` changes
+nothing.
 
 ## Success codes and errors
 

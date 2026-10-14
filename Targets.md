@@ -32,6 +32,7 @@ target.
 | a success code (`post "/orders" 201`) | nothing | nothing | nothing | nothing | the status of the success response; [Services](Services) |
 | an `errors` clause | nothing | nothing | nothing | nothing | one response per code after the success response, ascending with `default` last, each body a component; [Services](Services) |
 | `@openapi(header)` on a field | an ordinary field | an ordinary column | an ordinary element | an ordinary property | a header parameter where its model is a request, a response header where it is a response or an error body, and elsewhere an ordinary property; [Services](Services) |
+| `@openapi(name)` on a field | nothing | nothing | nothing | nothing | the name of the path or query parameter the field becomes, and of its `{…}` segment in the path; elsewhere nothing; [Services](Services) |
 | the `@openapi` security keys | nothing | nothing | nothing | nothing | `components.securitySchemes`, the document's `security`, and an operation's own `security` where its requirement differs; [Services](Services) |
 
 The JSON Schema target writes a tagged union as `type: object` beside its `oneOf`; every arm pins

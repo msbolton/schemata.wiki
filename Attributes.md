@@ -165,9 +165,10 @@ carry properties the model does not declare.
 
 `@openapi(version: "…")` and `@openapi(server: "…")` on a schema set its OpenAPI document's
 `info.version` (default `1.0.0`) and its one server URL, which must be an absolute URL or a path
-(SCH2603). `@openapi(name: "…")` renames a service's tag or an operation's `operationId`; section
-16 shows all three. `@openapi(header: "…")` on a field moves it into an HTTP header wherever its
-model is an operation's request, response, or error body. The security schemes of a schema's
+(SCH2603). `@openapi(name: "…")` renames a service's tag or an operation's `operationId`, and on
+a field names the path or query parameter the field becomes; [Services](Services) shows each of
+them. `@openapi(header: "…")` on a field moves it into an HTTP header wherever its model is an
+operation's request, response, or error body. The security schemes of a schema's
 document are keys of its `schema` line, one of each kind: `bearer` (bare, or `bearer: "JWT"` to
 name the token's format), `basic`, `api_key: "header X-API-Key"`, `oauth2_token_url: "…"` with an
 optional `oauth2_authorization_url: "…"`, and `openid: "…"`. `@openapi(auth: …)` and
