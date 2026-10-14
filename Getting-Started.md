@@ -118,9 +118,9 @@ Postgres DDL that carries a database from one version to the next
 schemata import --from proto --out out protos/
 ```
 
-`import --from xsd|proto|sql` reads existing XML Schema, Protobuf, or Postgres DDL files and writes
-one `.schemata` file per schema under `out/import/`, reporting everything it could not carry over
-exactly ([Importing](Importing)).
+`import --from xsd|proto|sql|openapi` reads existing XML Schema, Protobuf, Postgres DDL, or OpenAPI
+files and writes one `.schemata` file per schema under `out/import/`, reporting everything it could
+not carry over exactly ([Importing](Importing)).
 
 ## Next
 

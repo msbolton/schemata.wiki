@@ -19,6 +19,7 @@
 [From XSD](Importing-from-XSD)
 [From Protobuf](Importing-from-Protobuf)
 [From SQL](Importing-from-SQL)
+[From OpenAPI](Importing-from-OpenAPI)
 [Evolving a schema](Evolving-a-Schema)
 [Migrating a database](Migrating-a-Database)
 [Editor support](Editor-Support)

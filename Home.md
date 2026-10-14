@@ -1,8 +1,8 @@
 Schemata is a schema language and compiler. You describe a data model once in `.schemata` files
 and compile it to Protobuf, Postgres DDL, XML Schema, and JSON Schema, and the services that use it
 to OpenAPI 3.1 and to gRPC `service` blocks in the Protobuf output, with every lossy decision
-reported as a warning. It also imports an existing XML Schema, Protobuf, or Postgres DDL schema
-into the language. A reference to a model with a key means that key on every target.
+reported as a warning. It also imports an existing XML Schema, Protobuf, Postgres DDL, or OpenAPI
+schema into the language. A reference to a model with a key means that key on every target.
 
 ```schemata
 schema contacts
@@ -41,7 +41,8 @@ with `schemata upgrade`; [Upgrading from 1.x](Upgrading-from-1x) lists what chan
 - [Command line](Command-Line): `compile`, `check`, `fmt`, `targets`, `config`, `upgrade`, and
   `lsp`, their options and exit codes
 - [Importing](Importing): `import` from [XSD](Importing-from-XSD),
-  [Protobuf](Importing-from-Protobuf), and [Postgres DDL](Importing-from-SQL)
+  [Protobuf](Importing-from-Protobuf), [Postgres DDL](Importing-from-SQL), and
+  [OpenAPI](Importing-from-OpenAPI)
 - [Evolving a schema](Evolving-a-Schema): `diff` and each target's compatibility rulebook
 - [Migrating a database](Migrating-a-Database): `migrate` and the DDL it writes between versions
 - [Editor support](Editor-Support): the language server and the VS Code and Zed extensions

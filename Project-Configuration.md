@@ -52,7 +52,7 @@ file's, and the file's over the built-in default.
 
 | Key | Value | Default for |
 |---|---|---|
-| `from` | `"xsd"`, `"proto"`, or `"sql"` | `--from` |
+| `from` | `"xsd"`, `"proto"`, `"sql"`, or `"openapi"` | `--from` |
 | `namespace` | a string: a schema name | `--namespace` |
 | `include` | an array of strings: directories, relative to the file | `--include` |
 
