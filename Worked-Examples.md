@@ -1,5 +1,3 @@
-# Worked examples
-
 Five example schemas live under `examples/`: `contacts`, `shop`, `ledger`, `services`, and
 `storefront`. Each has a committed `expected/proto` tree, an `expected/sql` tree, an
 `expected/xsd` tree, an `expected/jsonschema` tree, and the warnings the compiler reports for each
@@ -206,7 +204,7 @@ shop/customers/customer.proto
 `payment.proto` imports the files of its three members.
 
 The layout and the Java options can live in a `schemata.toml` beside the two schema files instead;
-[section 24 of the reference](Language-Reference#24-project-configuration) describes the file:
+[Project configuration](Project-Configuration) describes the file:
 
 ```toml
 [compile]
@@ -690,8 +688,8 @@ nothing and reads the service back as it is declared above, with its ordinals, b
 docs, and `reserved`, and compiling that import under `--target proto` writes `shop/orders.proto`
 again byte for byte.
 
-Section 16 of the reference has every rule, and section 20 shows what `schemata diff` says about a
-changed service.
+[Services](Services) has every rule, and [Evolving a schema](Evolving-a-Schema) shows what `schemata
+diff` says about a changed service.
 
 ## storefront
 
@@ -1020,7 +1018,8 @@ files. So it reads as nothing, without a warning.
 
 Apart from the dropped option, nothing here needed a warning because every type in `Money` is
 one Schemata has. A `uint32`, a `google.protobuf.StringValue`, or a `oneof` mixed with other fields
-would each be reported, and section 19 of the reference lists what each construct becomes.
+would each be reported, and [From Protobuf](Importing-from-Protobuf) lists what each construct
+becomes.
 Compiling the result under the proto target gives `message Money` back with the same fields,
 numbers, and comments.
 
@@ -1145,8 +1144,8 @@ SCH2403 model 'RegexMatcher': oneof 'engine_type' imported as nullable fields; a
 SCH2403 model 'StringMatcher': oneof 'match_pattern' imported as nullable fields; at most one of them is set, which Schemata cannot say
 ```
 
-The whole file holds 251 such lines; each shape is quoted once here. Section 19 of the reference
-says what each one means.
+The whole file holds 251 such lines; each shape is quoted once here.
+[From Protobuf](Importing-from-Protobuf) says what each one means.
 
 ## importing niem
 
@@ -1391,8 +1390,8 @@ SCH2403 simple type 'CVEnumISMExemptFromValues': simple type 'CVEnumISMExemptFro
 SCH2403 simple type 'CVEnumISMCompliesWithValues': simple type 'CVEnumISMCompliesWithValues' has no Schemata equivalent; the regenerated type will be named 'CVEnumISMCompliesWithValuesType'
 ```
 
-The whole file holds 179 such lines; each shape is quoted once here. Section 19 of the reference
-says what each one means.
+The whole file holds 179 such lines; each shape is quoted once here.
+[From XSD](Importing-from-XSD) says what each one means.
 
 ## Keeping the examples current
 

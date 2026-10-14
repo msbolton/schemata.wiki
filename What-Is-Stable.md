@@ -1,5 +1,3 @@
-# What is stable
-
 Schemata 2.0 is the language's second settled form. It changed the syntax every schema is written
 in and made references mean the same thing on every target; nothing else about what a schema means
 moved. This page says what a 2.x compiler promises for a schema that compiled under 2.0, how
@@ -11,7 +9,7 @@ Seven questions shaped the language. They are settled as follows, and a 2.x rele
 reopen them.
 
 **Absence is one concept.** `T?` is the only way to say a value may be absent; there is no
-`required`. Each target maps it to its own notion of presence (section 17 of the reference lists
+`required`. Each target maps it to its own notion of presence ([How constructs lower](Targets) lists
 them): Protobuf field presence, a nullable column, an optional element or attribute, a `null`
 alternative. On a list, `T?[]` makes the elements nullable and `T[]?` the list. A default on a
 non-null field says what an omitted value means and never makes the field nullable.
@@ -23,9 +21,11 @@ nested declaration named `<Model><Field>` (`OrderShipping`), or by `@name("…")
 `diff`, and `migrate` see that declaration.
 
 **The option vocabulary is fixed.** `id`, `unique`, `index`, `embed`, `min`, `max`, `match`,
-`minItems`, and `maxItems` are the whole of it (sections 5 and 9); a decimal's precision and scale
-are part of its type, `decimal(p, s)`. There are no user-defined constraints. A target that cannot
-enforce a bound or a pattern says so with a warning, never silently.
+`minItems`, and `maxItems` are the whole of it ([Fields, builtin types, and
+options](Fields-and-Types#fields-builtin-types-and-options) and [Models](Declarations#models)); a
+decimal's precision and scale are part of its type, `decimal(p, s)`. There are no user-defined
+constraints. A target that cannot enforce a bound or a pattern says so with a warning, never
+silently.
 
 **Attributes tune, options model.** Options are the language's own facts about a field. A
 `@proto`, `@sql`, `@xsd`, `@jsonschema`, or `@openapi` attribute may change a name, a storage
@@ -67,13 +67,13 @@ schema set that compiles without errors under 2.0. Every 2.x compiler promises:
 **Meaning.** The set compiles without errors, and every declaration means the same thing: the same
 types, nullability, defaults, options, ordinals, references, and names after overrides.
 
-**Output.** For each target, the output is compatible with what 2.0 produced, in the sense
-`schemata diff` uses (section 20): Protobuf messages stay wire-compatible, Postgres rows and DDL
-stay loadable, XML Schema and JSON Schema instances stay valid, an OpenAPI client keeps making the
-same calls, and a gRPC client keeps calling the same method paths with the same messages. The text
-may change between releases, in comments, formatting, ordering, or a fixed bug in a construct that
-was wrong. A change `diff` would call a note is listed in the release notes; a change it would call
-breaking does not ship in 2.x.
+**Output.** For each target, the output is compatible with what 2.0 produced, in the sense `schemata
+diff` uses ([Evolving a schema](Evolving-a-Schema)): Protobuf messages stay wire-compatible,
+Postgres rows and DDL stay loadable, XML Schema and JSON Schema instances stay valid, an OpenAPI
+client keeps making the same calls, and a gRPC client keeps calling the same method paths with the
+same messages. The text may change between releases, in comments, formatting, ordering, or a fixed
+bug in a construct that was wrong. A change `diff` would call a note is listed in the release notes;
+a change it would call breaking does not ship in 2.x.
 
 **The type layout's cycle rule.** 2.9 corrected one rule of the type layout that 2.6 introduced,
 and this is the one change to the output that did not wait for 3.0. From 2.6 to 2.8,
@@ -108,10 +108,10 @@ its name and its meaning for the whole of 2.x, so a file that loads keeps loadin
 same defaults; a minor may add tables and keys.
 
 **Upgrading.** `schemata upgrade` keeps converting every schema a 1.x compiler accepted, except
-those it reports, for the whole of 2.x. Section 23 of the reference lists them: a positional
-refinement on anything but a decimal (`string(3)`), a refinement given as a bare name or written
-on a service payload, a keyword rename onto a name already declared in the same scope (a field
-`model` beside `model_value`), and a schema renamed onto one another file declares
+those it reports, for the whole of 2.x. [Upgrading from 1.x](Upgrading-from-1x) lists them: a
+positional refinement on anything but a decimal (`string(3)`), a refinement given as a bare name or
+written on a service payload, a keyword rename onto a name already declared in the same scope (a
+field `model` beside `model_value`), and a schema renamed onto one another file declares
 (`shop.schema` beside `shop.schema_value`). A later 2.x may convert more, never fewer.
 
 **The editor.** `schemata lsp` keeps every capability it advertises in 2.0 and the shape of its
@@ -189,11 +189,11 @@ Some behaviours are easy to miss. Each is part of the language as 2.0 defines it
 
 ## Upgrading from 1.x
 
-Section 23 of the reference covers the move: what `schemata upgrade` rewrites, the one change of
-meaning (a reference to a keyed model holds its key on Protobuf, XML Schema, JSON Schema, and
-OpenAPI, where 1.x copied the model, and `{ embed }` brings the copy back), and the JSON `kind`
-values and message wording that changed with it. It also lists what `upgrade` reports: the names
-it renames because 2.0 keeps them as keywords (SCH0009), with the Postgres `UPDATE` a renamed enum
+[Upgrading from 1.x](Upgrading-from-1x) covers the move: what `schemata upgrade` rewrites, the one
+change of meaning (a reference to a keyed model holds its key on Protobuf, XML Schema, JSON Schema,
+and OpenAPI, where 1.x copied the model, and `{ embed }` brings the copy back), and the JSON `kind`
+values and message wording that changed with it. It also lists what `upgrade` reports: the names it
+renames because 2.0 keeps them as keywords (SCH0009), with the Postgres `UPDATE` a renamed enum
 value needs, and the few schemas it cannot convert. A 1.x file given to any 2.0 command is one
 error, SCH0008, until `upgrade` rewrites it. 1.x stays installable from its release tags.
 
