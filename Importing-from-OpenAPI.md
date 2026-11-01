@@ -120,6 +120,10 @@ one is reported (SCH2403). When members lower to the same type, such as two stri
 told apart by type, so each is wrapped in a model named `<Union>Member<n>` that holds the value
 (SCH2403). A member that is one scalar under a snake_case tag becomes a model carried by its key,
 named after the tag, since that is how the target writes a reference to a keyed model (SCH2403).
+When a component already has that name and is a model of one field of the member's type, the
+member refers to it, and the regenerated union writes that model rather than the value (SCH2403);
+a component of any other shape leaves the made-up model a numeric suffix, `Email2`, whose
+`@jsonschema(name)` keeps the tag (SCH2402).
 
 ### Operations and responses
 
