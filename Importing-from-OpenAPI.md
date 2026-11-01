@@ -150,6 +150,7 @@ order.
 | a path, query, or header parameter | a field of the request model; a header's carries `@openapi(header: "…")` | |
 | a JSON body and no parameters | the request: the body's component, through any component that is only a `$ref` to another, or `<OpId>Request` when it is inline or a `$ref` to a file or into a component | |
 | parameters and a JSON body | `<OpId>Request`: the parameter fields, path then query then header, then the body's fields | SCH2403 when they are copied from a `$ref` body |
+| a component nested in `<OpId>Request`, such as `shop.CreateOrderRequest.Line`, where the target writes the request model inline beside its path or header parameters | a declaration nested in the request model, which keeps its name | |
 | a path or query parameter whose field name a body field has, or a body property's name | a field with a numeric suffix that keeps its name with `@openapi(name)`, since the body's property names are the wire contract | SCH2402 |
 | a query parameter sent in the body whose name a body property has | nothing | SCH2405 |
 | an `application/x-ndjson` body holding a `$ref`, with no parameters | a streamed request, `stream T`, as the target writes one | |
