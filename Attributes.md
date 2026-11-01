@@ -35,6 +35,13 @@ and a non-empty path for `go_package`. `csharp_namespace`, the two PHP namespace
 prefixes also accept an empty value, which protoc reads as the global namespace or no prefix.
 `java_multiple_files` is `true` or `false`.
 
+protoc's Java generator refuses a file whose outer class name is the name of a message, enum, or
+service the file declares, nested ones included. So when a schema declares `java_outer_classname`,
+a declaration or service of its file whose Protobuf name is exactly that name, at any depth, is an
+error at its name (SCH2004), saying that `protoc --java_out` refuses the file: rename it, set
+`@proto(name)` on it, or choose another class name. When the key is not set, protoc derives the
+name itself and steers clear of the clash, so nothing is checked.
+
 Protobuf cannot import files in a cycle, so under the schema layout, the default, schemas that
 reference each other in a cycle are written as one `.proto` file; the type layout, below, splits
 them by type instead. A reference is a stored field's type, a union member, or an rpc's request or
@@ -112,7 +119,10 @@ other. Every file of a package whose options set `java_multiple_files: true` the
 stem being the file name in UpperCamel: `order.proto` gets `OrderProto`. A top-level declaration or
 service whose name equals, ignoring case, the class name of any file of its package is an error
 (SCH2004), as in `model 'OrderProto' and the Java class of order.proto both lower to 'OrderProto'`;
-set `@proto(name)` on it. A declared `java_outer_classname` is refused (SCH2007) for a package
+set `@proto(name)` on it. A nested declaration whose name is exactly its own file's class name,
+such as `model OrderProto` inside `Order`, is an error at its name as well (SCH2004), since
+protoc's Java generator refuses the file. A declared `java_outer_classname` is refused (SCH2007)
+for a package
 written as two or more files, because it would name one Java class for every file; a package written
 as one file keeps it, as the schema layout does. Two declarations, or a declaration and a service,
 whose file names coincide in one directory are an error (SCH2004), as in `model 'HTTPServer' and
