@@ -15,9 +15,10 @@ Every path in the file, whether the `out` directory, an `include` directory, or 
 or glob, is relative to the directory that holds the file, wherever the command runs. A path on the
 command line stays relative to the working directory.
 
-The file is TOML. A mistake in it stops the run before any schema is read: it is reported with its
-line of the file quoted, under the SCH29 family, and the command exits 1. That report follows the
-`--format` and `--color` of the command line only, since the file's own `[report]` is in doubt.
+The file is TOML, and a byte order mark at its start is ignored. A mistake in it stops the run
+before any schema is read: it is reported with its line of the file quoted, under the SCH29 family,
+and the command exits 1. That report follows the `--format` and `--color` of the command line
+only, since the file's own `[report]` is in doubt.
 
 ```text
 error[SCH2902]: schemata.toml:2: unknown key 'proto.java_pakage'
@@ -216,6 +217,12 @@ schemas of the cycle get, they disagree, which is the SCH2007 error of [Attribut
 Give every schema of the cycle the same value in its own table, or set the key in none of them.
 Under the type layout the same holds for the schemas of a cycle that declare one package; any other
 schema's value stands on its own.
+
+Under the schema layout, a cycle in which a schema declares `@proto(package)` on its `schema` line
+takes that package: the `[proto]` table's `package` is not applied to any schema of the cycle, so
+it cannot disagree with the declared one, and `schemata config` shows no `package` for them. A
+per-schema table's `package` still stands, as above. Under the type layout each schema is written
+under its own package, and nothing changes.
 
 ## Where a rejected value is reported
 
