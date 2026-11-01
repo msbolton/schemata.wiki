@@ -95,6 +95,7 @@ default, `description` a doc comment, and `deprecated: true` `@deprecated`.
 | `uniqueItems` | nothing; a Schemata list has no such option | SCH2405 |
 | `enum` of strings, or a `oneOf` of `const`s with descriptions | an enum, its values' docs from the descriptions | |
 | an empty string among an `enum`'s values | nothing; an enum value cannot be empty | SCH2405 |
+| an `enum`, or a `oneOf` of `const`s, whose every value is an empty string | `string`, since no enum value can be written | SCH2403 |
 | `oneOf` or `anyOf` of `$ref`s, with or without a `discriminator` | a union, which the openapi target writes in its own externally tagged form | SCH2403: the document's untagged or in-band form is not kept, or a mapping the union cannot write back |
 | an object whose `oneOf` holds one-property objects, the openapi target's union | a union | see below |
 | `allOf` | a model with its parts' fields, flattened in order | SCH2403 when two parts disagree on a property |
