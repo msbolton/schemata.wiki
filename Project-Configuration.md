@@ -111,6 +111,7 @@ within one directory name, `**` across directories, `?` one character, `{a,b}` e
 and `[abc]` one character of a set. `"schemas/drafts/**"` leaves out everything under
 `schemas/drafts`. A glob that holds `\` is SCH2903: in a glob it escapes the next character, so
 `"schemas\drafts\**"` would leave out nothing under `schemas/drafts`.
+To match a character a glob gives a meaning, such as `*` or `{`, write it in a class: `[*]`, `[{]`.
 
 `diff` and `migrate` read neither key: they compare the two trees their command line names, every
 file of each. The rest of the file applies to both sides alike: the one `schemata.toml` found from
