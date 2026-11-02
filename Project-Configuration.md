@@ -252,13 +252,15 @@ error[SCH2007] (proto): schema 'shop.orders': @proto(java_package: "com.example.
     schemata config [--config FILE|--no-config] [--proto-layout schema|type] [--format human|json] [--color auto|always|never] [PATHS...]
 
 `config` prints, on stdout, the file the other commands would use and each setting it resolves to,
-with where the value came from: a line of the file, or `default`. A run setting the file leaves
-unset shows its built-in default, except `import.from` and `import.namespace`, which have none and
-show only when set; `[sources]` and the target tables show only when the file has them.
-`--proto-layout` shows the attributes the `[proto]` table adds under that layout instead of the
-file's `[compile] proto_layout`. Given paths, or `[sources]`, it also analyses those schemas and
-lists each attribute the file adds to them, with the line that set it. With this file beside the
-two schema files of `examples/shop`:
+with where the value came from: a line of the file, or `default`. Paths the file sets, `out`, the
+`[sources]` paths and the `include` directories, show resolved against the file's directory,
+relative to the working directory or absolute outside it; `exclude` globs show as written. A run
+setting the file leaves unset shows its built-in default, except `import.from` and
+`import.namespace`, which have none and show only when set; `[sources]` and the target tables show
+only when the file has them. `--proto-layout` shows the attributes the `[proto]` table adds under
+that layout instead of the file's `[compile] proto_layout`. Given paths, or `[sources]`, it also
+analyses those schemas and lists each attribute the file adds to them, with the line that set it.
+With this file beside the two schema files of `examples/shop`:
 
 ```toml
 [proto]
