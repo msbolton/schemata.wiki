@@ -41,6 +41,9 @@ a declaration or service of its file whose Protobuf name is exactly that name, a
 error at its name (SCH2004), saying that `protoc --java_out` refuses the file: rename it, set
 `@proto(name)` on it, or choose another class name. When the key is not set, protoc derives the
 name itself and steers clear of the clash, so nothing is checked.
+protoc also writes a class for each map field, named after the field (`tags` gives `TagsEntry`),
+and an outer class name equal to one is SCH2004 at the field. A `[proto] java_outer_classname` from
+`schemata.toml` is checked as one written on the `schema` line.
 
 Protobuf cannot import files in a cycle, so under the schema layout, the default, schemas that
 reference each other in a cycle are written as one `.proto` file; the type layout, below, splits
