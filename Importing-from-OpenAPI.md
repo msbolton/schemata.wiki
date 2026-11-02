@@ -155,8 +155,8 @@ order.
 | a path, query, or header parameter | a field of the request model; a header's carries `@openapi(header: "…")` | |
 | a JSON body and no parameters | the request: the body's component, through any component that is only a `$ref` to another, or `<OpId>Request` when it is inline or a `$ref` to a file or into a component | |
 | parameters and a JSON body | `<OpId>Request`: the parameter fields, path then query then header, then the body's fields | SCH2403 when they are copied from a `$ref` body |
-| a component nested in `<OpId>Request`, such as `shop.CreateOrderRequest.Line`, where the target writes the request model inline beside its path or header parameters | a declaration nested in the request model, which keeps its name | |
-| a path, query, or header parameter whose field name a body field has, or a body property's name | a field with a numeric suffix, since the body's property names are the wire contract: a path or query parameter keeps its name with `@openapi(name)`, a query parameter sent in the body keeps it with `@jsonschema(name)`, and a header field takes the suffix only, since `@openapi(header)` already names its header | SCH2402 |
+| a component nested in `<OpId>Request`, such as `shop.CreateOrderRequest.Line`, where the target writes the request model inline beside its path or header parameters | a declaration nested in the request model, which keeps its name; a response or error model fills the empty model its nested component made in the same way | |
+| a path, query, or header parameter whose field name a body field has, or a body property's name | a field with a numeric suffix, since the body's property names are the wire contract: a path or query parameter keeps its name with `@openapi(name)`, added when the wire name is a valid parameter name, a query parameter sent in the body keeps it with `@jsonschema(name)`, and a header field takes the suffix only, since `@openapi(header)` already names its header | SCH2402 |
 | a query parameter sent in the body whose name a body property has | nothing | SCH2405 |
 | an `application/x-ndjson` body holding a `$ref`, with no parameters | a streamed request, `stream T`, as the target writes one | |
 | a request body that is an array or a scalar | `<OpId>Request` with one field `items` | SCH2403 |
@@ -333,7 +333,7 @@ clause holds only what two or more of its operations answer alike.
 | `default`, `description`, `deprecated` | a default, a doc comment, `@deprecated` | |
 | a tag | a service | SCH2402 when its name is not an id the target writes |
 | an operation | an operation with its ordinal and binding | SCH2402 when its `operationId` is not an id the target writes |
-| path, query, and header parameters | fields of the request model | SCH2402 for one named like a body field or property, which keeps its name with `@openapi(name)`, with `@jsonschema(name)` when sent in the body, or by its `@openapi(header)` |
+| path, query, and header parameters | fields of the request model | SCH2402 for one named like a body field or property, which keeps its name with `@openapi(name)`, added when the wire name is a valid parameter name, with `@jsonschema(name)` when sent in the body, or by its `@openapi(header)` |
 | a query parameter sent in the body, named like a body property | nothing | SCH2405 |
 | a cookie parameter, or one with an object schema | nothing | SCH2405 |
 | a JSON request body | the request, or `<OpId>Request` | SCH2403 when copied from a `$ref` beside parameters |
