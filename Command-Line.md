@@ -1,6 +1,6 @@
-`schemata` has ten commands: `compile`, `check`, `import`, `targets`, `config`, `fmt`, `upgrade`,
-`diff`, `migrate`, and `lsp`. This section covers `compile`, `check`, `targets`, `config`, `fmt`,
-`upgrade`, and `lsp`; `import` is [Importing](Importing), `diff` [Evolving a
+`schemata` has eleven commands: `init`, `compile`, `check`, `import`, `targets`, `config`, `fmt`,
+`upgrade`, `diff`, `migrate`, and `lsp`. This section covers `init`, `compile`, `check`, `targets`,
+`config`, `fmt`, `upgrade`, and `lsp`; `import` is [Importing](Importing), `diff` [Evolving a
 schema](Evolving-a-Schema), and `migrate` [Migrating a database](Migrating-a-Database). The
 `schemata.toml` file that `config` prints is [Project configuration](Project-Configuration).
 
@@ -29,6 +29,11 @@ report, under `--format` (`human` or `json`).
 `config` prints the settings `schemata.toml` resolves to, each with the line of the file it came
 from or `default`, and the attributes the file adds to the schemas it is given or that `[sources]`
 names; [Project configuration](Project-Configuration) describes it.
+
+`init [DIR]` writes a starter `schemata.toml` in `DIR` (default: the working directory): every key
+commented out at its default with a line on what it sets, and `[sources] paths` naming the
+directories that hold schema files. It never overwrites a file; when `DIR` has one, it says so and
+exits 1 ([Project configuration](Project-Configuration)).
 
 `schemata fmt PATHS...` rewrites schema files in the canonical layout and names each file it
 changed; `schemata fmt --check PATHS...` writes nothing, prints a diff for each file that would

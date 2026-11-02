@@ -35,6 +35,12 @@ SCH2901 is a file that cannot be read or is not TOML, SCH2902 an unknown table o
 value of the wrong type or outside its choices, SCH2904 a placeholder that is unknown or not
 accepted where it is written, and SCH2905 a `[sources]` path that names nothing.
 
+`schemata init` starts a file: it writes every table with each key commented out at its default,
+so the project keeps following the built-in defaults until a key is uncommented. Its `[sources]
+paths` names the directory itself when it holds a schema file, else each directory under it that
+holds one at any depth, leaving out hidden directories and `out`; with no schema file found,
+`[sources]` is written commented too. The target tables follow, commented, with their keys.
+
 ## Run settings
 
 Four tables give the defaults of command-line options. A value on the command line wins over the
