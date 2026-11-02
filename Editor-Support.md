@@ -94,8 +94,13 @@ In Zed the same options are `binary.path` and the `roots` and `strict` entries o
 the nearest `schemata.toml` at or above the first workspace folder: each path is a root, and the
 files on disk that `exclude` matches join no set. When the editor sends no `strict`, the server
 takes `[compile] strict`. Roots the editor sends win over the file's, but an empty `roots` list
-counts as none, since editors such as VS Code send one when the user has set no roots. `strict`
-works as `--strict` does: the editor or the file can turn it on, and the editor's `false` does not
-turn the file's off. The file is read once, when the editor starts the server, so restart the
-server after changing it. A file with errors is ignored with one line in the editor's log;
-`schemata check` reports the errors themselves ([Project configuration](Project-Configuration)).
+counts as none, since editors such as VS Code send one when the user has set no roots. When the
+editor sends both non-empty `roots` and `strict: true`, the file has nothing left to supply, and the
+server does not read it at all. `strict` works as `--strict` does: the editor or the file can turn
+it on, and the editor's `false` does not turn the file's off. The server watches the file: when it
+is created, changed, or deleted, the server reads it again and checks every open file under the new
+settings. A file that turns out to have errors leaves the last settings in force. The watch covers
+the workspace folder and below; a file found above the folder is read when the server starts, so
+restart the server after changing that one. A file with errors is ignored with one line in the
+editor's log; `schemata check` reports the errors themselves ([Project
+configuration](Project-Configuration)).
