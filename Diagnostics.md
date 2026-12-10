@@ -163,6 +163,9 @@ Retired, never reused: SCH2103, SCH2104, SCH2107.
 |---|---|---|---|---|---|
 | SCH2701 | error | lossy | a migration step loses data; a warning under --allow-destructive | s.Customer.note: DROP COLUMN "note" loses every value the column holds | rerun with --allow-destructive once the data is migrated or no longer needed |
 | SCH2702 | warning | lossy | a migration step can fail on existing rows | s.Customer.note: SET NOT NULL on "note" fails when a row holds NULL | run UPDATE "s"."customer" SET "note" = … WHERE "note" IS NULL before applying |
+| SCH2703 | error | semantic | the migration snapshot cannot be read or is invalid | schemata.snapshot is missing a valid '// revision: NNNN' header | restore schemata.snapshot from version control, or regenerate the migration directory |
+| SCH2704 | error | semantic | the migration directory's files and snapshot do not form a sequence | migration number 0002 is used by both '0002_a.sql' and '0002_b.sql' | remove or renumber the later branch's migration and rerun schemata migrate |
+| SCH2705 | error | semantic | the schema has changes not yet written to the migration directory | schema has 1 unmigrated step | run schemata migrate to write migrations/0002_add_customer_tier.sql |
 
 ## Language server (SCH28xx)
 

@@ -11,9 +11,9 @@ file system, and use the first one they find. `--config FILE` names the file ins
 neither option: `targets` reads no schemas, and the language server reads the file itself
 ([Editor support](Editor-Support)).
 
-Every path in the file, whether the `out` directory, an `include` directory, or a `[sources]` path
-or glob, is relative to the directory that holds the file, wherever the command runs. A path on the
-command line stays relative to the working directory.
+Every path in the file, whether the `out` directory, the `[migrate] dir` directory, an `include`
+directory, or a `[sources]` path or glob, is relative to the directory that holds the file, wherever
+the command runs. A path on the command line stays relative to the working directory.
 
 The file is TOML, and a byte order mark at its start is ignored. A mistake in it stops the run
 before any schema is read: it is reported with its line of the file quoted, under the SCH29 family,
@@ -67,6 +67,7 @@ file's, and the file's over the built-in default.
 
 | Key | Value | Default for |
 |---|---|---|
+| `dir` | a string: a directory, relative to the file | `--dir` of stateful `migrate` (default: `"migrations"`) |
 | `allow_destructive` | `true` or `false` | `--allow-destructive` |
 
 `[report]`:
@@ -98,10 +99,11 @@ only to an import of exactly one file; the options themselves keep their usage e
 | `exclude` | an array of globs, relative to the file |
 
 Each path must exist (SCH2905), and a directory is walked as one given on the command line is.
-`compile`, `check`, `fmt`, and `upgrade` read `paths` when they are given none, and `import` looks
-under them for files of its `--from` format; without paths and without `[sources]`, these are a
-usage error. `config` given no paths analyses the files `[sources]` names, and without `[sources]`
-prints the settings alone. Paths on the command line replace `paths`.
+`compile`, `check`, `fmt`, `upgrade`, and stateful `migrate` (without `OLD NEW`) read `paths` when
+they are given none, and `import` looks under them for files of its `--from` format; without paths
+and without `[sources]`, these are a usage error. `config` given no paths analyses the files
+`[sources]` names, and without `[sources]` prints the settings alone. Paths on the command line
+replace `paths`.
 
 `exclude` leaves out every file it matches, whether found under `paths` or under paths on the
 command line; an exclude that leaves out every file found is a usage error. A glob is matched
@@ -113,11 +115,11 @@ and `[abc]` one character of a set. `"schemas/drafts/**"` leaves out everything 
 `"schemas\drafts\**"` would leave out nothing under `schemas/drafts`.
 To match a character a glob gives a meaning, such as `*` or `{`, write it in a class: `[*]`, `[{]`.
 
-`diff` and `migrate` read neither key: they compare the two trees their command line names, every
-file of each. The rest of the file applies to both sides alike: the one `schemata.toml` found from
-the working directory (or named by `--config`), not one beside either tree. Its target tables add
-the same attributes to OLD and to NEW, so a default the file gives both sides is no change, and
-`[compile] strict` and `[report]` apply as they do to `check`.
+`diff` and two-argument `migrate OLD NEW` read neither key: they compare the two trees their command
+line names, every file of each. The rest of the file applies to both sides alike: the one
+`schemata.toml` found from the working directory (or named by `--config`), not one beside either
+tree. Its target tables add the same attributes to OLD and to NEW, so a default the file gives both
+sides is no change, and `[compile] strict` and `[report]` apply as they do to `check`.
 
 ## Target tables
 

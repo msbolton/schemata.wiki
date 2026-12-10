@@ -1,4 +1,5 @@
     schemata migrate [--out DIR] [--allow-destructive] [--strict] [--format human|json] [--color auto|always|never] [--config FILE|--no-config] OLD NEW
+    schemata migrate [--dir DIR] [--name SLUG] [--baseline] [--check] [--allow-destructive] [--strict] [--format human|json] [--color auto|always|never] [--config FILE|--no-config] [PATHS...]
 
 `migrate OLD NEW` writes the Postgres DDL that carries a database created from OLD's `compile`
 output to one identical to NEW's. Both sides load as `diff` loads them, and the same `SCH2503`
@@ -97,6 +98,29 @@ re-added in the later.
 
 A backward migration is the forward migration with the sides swapped: `schemata migrate NEW OLD`.
 The same gate applies, so undoing an added column is destructive and says so.
+
+## Migration directories
+
+Without `OLD NEW` (or whenever `--dir`, `--name`, `--baseline`, or `--check` is passed), `migrate`
+maintains a numbered migration directory (`--dir`, `[migrate] dir`, or `migrations` by default) over
+`PATHS...` or `[sources]` from `schemata.toml`.
+
+Each run with relational changes writes one transactional SQL file, `<dir>/NNNN_<slug>.sql`,
+combining every changed schema's steps in path order inside a single `BEGIN;` … `COMMIT;` block, and
+updates `<dir>/schemata.snapshot` to the new SQL-projected head schema (with explicit ordinals and
+materialized `[sql]` defaults, omitting services and non-SQL attributes so non-SQL edits leave the
+directory untouched). `--name` chooses a `lower_snake` slug; omitted, the first greenfield revision
+is `0001_initial.sql` and later revisions derive a slug from their leading step.
+
+To adopt a migration directory on an existing database, run `schemata migrate --baseline`: it writes
+`schemata.snapshot` without emitting a `.sql` file, recording revision `0000` in an empty directory
+or adopting an existing contiguous `0001..NNNN` sequence so the next change continues at `NNNN + 1`.
+
+Previously written `.sql` files are append-only history that you may hand-edit to add data backfills
+between statements. `schemata migrate --check` writes nothing and exits 1 if `schemata.snapshot` is
+corrupt (`SCH2703`), the `.sql` numbering has duplicates, gaps, bad filenames, or disagrees with the
+snapshot's revision (`SCH2704`), or the schema has unmigrated relational changes (`SCH2705`). Under
+`--strict`, stateful `migrate` also requires explicit ordinals on current sources (`SCH1014`).
 
 ## Reporting
 
